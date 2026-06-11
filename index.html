@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffd700' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6'/%3E%3C/svg%3E" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Zikir Allah - Daily Tracker & Goals</title>
+    <meta name="description" content="A simple, premium, and fully local Zikir tracking application. Set goals, count daily, view completion calendars, and log notes." />
+  </head>
+  <body>
+    <div class="app-wrapper">
+      
+      <!-- Top header banner -->
+      <header>
+        <h1>
+          <span>Dhikr Companion</span>
+          Zikir Allah
+        </h1>
+        <div class="profile-summary">
+          <div class="profile-avatar" id="avatar-display">Z</div>
+        </div>
+      </header>
+
+      <!-- Scrollable Tab Navigation Controls -->
+      <nav class="nav-tabs" aria-label="App sections">
+        <button class="tab-btn active" data-target="section-tracker">Tracker</button>
+        <button class="tab-btn" data-target="section-goals">Goals</button>
+        <button class="tab-btn" data-target="section-calendar">Calendar</button>
+        <button class="tab-btn" data-target="section-notes">Notes</button>
+        <button class="tab-btn" data-target="section-settings">Settings</button>
+      </nav>
+
+      <!-- Main application grid -->
+      <main>
+        
+        <!-- SECTION 1: DAILY TRACKER AND COUNTER -->
+        <section class="tab-section active" id="section-tracker">
+          <div class="grid-main">
+            <!-- Left Pane: Massive Interactive Clicker Button -->
+            <div class="panel-card clicker-container">
+              
+              <!-- Active Zikir drop selector -->
+              <div class="zikir-selector-wrapper">
+                <select id="select-active-zikir" class="custom-select" aria-label="Select Zikir target">
+                  <!-- Dynamically populated from active goals -->
+                </select>
+              </div>
+
+              <!-- Clicker Dial Button -->
+              <div class="button-ring-wrapper">
+                <svg class="progress-svg">
+                  <circle class="progress-track" cx="130" cy="130" r="110" />
+                  <circle class="progress-bar" id="ring-progress-bar" cx="130" cy="130" r="110" stroke-dasharray="691.15" stroke-dashoffset="691.15" />
+                </svg>
+                <button class="click-btn" id="btn-zikir-click">
+                  <span class="click-btn-count" id="lbl-zikir-count">0</span>
+                  <span class="click-btn-label" id="lbl-active-zikir-name">Darood</span>
+                  <span class="click-btn-target" id="lbl-active-zikir-target">Goal: 1000</span>
+                </button>
+              </div>
+
+              <!-- Helper quick increments -->
+              <div class="increments-row">
+                <button class="inc-btn" data-val="33">+33</button>
+                <button class="inc-btn" data-val="100">+100</button>
+                <button class="inc-btn" data-val="500">+500</button>
+              </div>
+
+              <!-- Reset current counts -->
+              <div class="reset-row">
+                <button class="reset-btn" id="btn-sub-one">Subtract 1</button>
+                <button class="reset-btn" id="btn-reset-counter">Reset Today</button>
+              </div>
+
+            </div>
+
+            <!-- Right Pane: Daily Goal Status Lists -->
+            <div class="panel-card">
+              <div class="panel-title">
+                <span>Daily Goal List</span>
+                <span style="font-size: 0.8rem; font-weight: 600; color: var(--primary-accent);" id="lbl-tracker-date">Today</span>
+              </div>
+              <div class="goals-list" id="tracker-daily-goals-list">
+                <!-- Dynamically populated daily goals list -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: GOALS MANAGER -->
+        <section class="tab-section" id="section-goals">
+          <div class="grid-main">
+            <!-- Left Pane: Configured Goals List -->
+            <div class="panel-card">
+              <div class="panel-title">
+                <span>Active Goals (Max 5)</span>
+                <button class="inc-btn" id="btn-add-goal" style="padding: 0.35rem 0.75rem; margin-top:0;">+ Add Goal</button>
+              </div>
+              <div class="goals-list" id="goals-manager-list">
+                <!-- Configured active goals listing -->
+              </div>
+            </div>
+
+            <!-- Right Pane: Tips / Guide -->
+            <div class="panel-card">
+              <div class="panel-title">Goal Guidelines</div>
+              <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem; line-height: 1.6;">
+                Setting specific targets helps keep focus and routine. For optimal results, keep your active goals lists concentrated to less than 5 items.
+              </p>
+              <div style="background: var(--bg-panel); border: 1px dashed var(--border-color); border-radius: var(--radius-md); padding: 1rem; font-size: 0.85rem; color: var(--text-muted);">
+                <strong style="color: var(--text-main); display: block; margin-bottom: 0.25rem;">Protip:</strong>
+                Weekly, Monthly, and Yearly goals sum your daily practice counts automatically, meaning you don't need separate counters for them!
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 3: CALENDAR & HISTORICAL VIEWS -->
+        <section class="tab-section" id="section-calendar">
+          <div class="grid-main">
+            <!-- Left Pane: Heatmap Calendar -->
+            <div class="panel-card calendar-view-card">
+              <div class="calendar-header">
+                <button class="nav-arrow-btn" id="btn-cal-prev" aria-label="Previous month">◀</button>
+                <div class="month-label" id="lbl-cal-month">June 2026</div>
+                <button class="nav-arrow-btn" id="btn-cal-next" aria-label="Next month">▶</button>
+              </div>
+              
+              <div class="calendar-weekdays">
+                <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+              </div>
+              
+              <div class="calendar-grid" id="cal-days-grid">
+                <!-- Dynamic day grid cells -->
+              </div>
+            </div>
+
+            <!-- Right Pane: Period Timeline Summary Stats -->
+            <div class="panel-card">
+              <div class="panel-title">Timeline Performance</div>
+              <div class="stats-grid-row">
+                <div class="stat-box">
+                  <div class="stat-box-title">Today's Total</div>
+                  <div class="stat-box-val" id="lbl-stats-today">0</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-box-title">Weekly Total</div>
+                  <div class="stat-box-val" id="lbl-stats-weekly">0</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-box-title">Monthly Total</div>
+                  <div class="stat-box-val" id="lbl-stats-monthly">0</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-box-title">Yearly Total</div>
+                  <div class="stat-box-val" id="lbl-stats-yearly">0</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 4: NOTES LOGS -->
+        <section class="tab-section" id="section-notes">
+          <div class="grid-main">
+            <!-- Left Pane: Note inputs -->
+            <div class="panel-card">
+              <div class="panel-title">Journal & Reflections</div>
+              <div class="notes-container">
+                
+                <div class="note-box">
+                  <label for="txt-note-daily" style="font-weight: 700; font-size: 0.85rem; color: var(--text-muted);" id="lbl-note-daily-title">Daily Note (Today)</label>
+                  <textarea id="txt-note-daily" class="note-textarea" placeholder="Add your reflections, count adjustments, or general logs for today..."></textarea>
+                </div>
+
+                <div class="note-box">
+                  <label for="txt-note-weekly" style="font-weight: 700; font-size: 0.85rem; color: var(--text-muted);" id="lbl-note-weekly-title">Weekly Reflection</label>
+                  <textarea id="txt-note-weekly" class="note-textarea" placeholder="Summarize your spiritual goals, achievements, and focus areas for this week..."></textarea>
+                </div>
+
+                <div class="note-box">
+                  <label for="txt-note-monthly" style="font-weight: 700; font-size: 0.85rem; color: var(--text-muted);" id="lbl-note-monthly-title">Monthly Review</label>
+                  <textarea id="txt-note-monthly" class="note-textarea" placeholder="Log progress highlights, habit improvements, and intentions for the month..."></textarea>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Right Pane: Info -->
+            <div class="panel-card">
+              <div class="panel-title">Reflections Guide</div>
+              <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.6;">
+                Writing down your thoughts can help you build consistency. Keep your logs lightweight—use this space to write details about your practice or log count reminders.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 5: SETTINGS & BACKUP -->
+        <section class="tab-section" id="section-settings">
+          <div class="grid-main">
+            <!-- Left Pane: Profile and Themes -->
+            <div class="panel-card">
+              <div class="panel-title">Application Settings</div>
+              
+              <!-- Theme Toggles -->
+              <div class="form-group" style="margin-bottom: 2rem;">
+                <label>Appearance Theme</label>
+                <div class="theme-selector-grid">
+                  <div class="theme-card" data-theme="light">Light Cream</div>
+                  <div class="theme-card" data-theme="dark">Obsidian</div>
+                  <div class="theme-card" data-theme="night">AMOLED</div>
+                </div>
+              </div>
+
+              <!-- Profile Details -->
+              <div class="form-group" style="margin-bottom: 2rem;">
+                <label for="txt-profile-name">Spiritual Nickname</label>
+                <input type="text" id="txt-profile-name" class="text-input" placeholder="e.g. Abdullah" />
+              </div>
+
+              <div class="form-group">
+                <label for="txt-profile-email">Email (Optional)</label>
+                <input type="email" id="txt-profile-email" class="text-input" placeholder="e.g. yourname@domain.com" />
+              </div>
+
+              <button class="btn-primary-form" id="btn-save-profile" style="margin-top: 1rem;">Save Profile Settings</button>
+
+            </div>
+
+            <!-- Right Pane: Subdomain ideas and backups -->
+            <div class="panel-card">
+              <div class="panel-title">Domains & Backup</div>
+              
+              <!-- Subdomain Ideas -->
+              <div style="margin-bottom: 1.75rem;">
+                <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted);">Recommended Subdomains</label>
+                <div class="subdomains-list">
+                  <div class="subdomain-item">
+                    <span>zikirallah.com</span>
+                    <span class="subdomain-badge">Best Match</span>
+                  </div>
+                  <div class="subdomain-item">
+                    <span>zikir786.net</span>
+                    <span class="subdomain-badge">Classic</span>
+                  </div>
+                  <div class="subdomain-item">
+                    <span>dhikrtracker.org</span>
+                    <span class="subdomain-badge">Habits</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Data Management -->
+              <div>
+                <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 0.5rem;">Local Data Manager</label>
+                <div style="display: flex; gap: 0.75rem;">
+                  <button class="inc-btn" id="btn-data-export" style="flex: 1; margin-top: 0; padding: 0.5rem;">Export Data</button>
+                  <button class="inc-btn" id="btn-data-import" style="flex: 1; margin-top: 0; padding: 0.5rem; background: transparent; border-color: var(--border-color);">Import Data</button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Edit Goal Modal Dialog -->
+    <div class="modal-overlay" id="goal-modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <span class="modal-title" id="lbl-goal-modal-title">Configure Goal</span>
+          <button class="close-modal-btn" id="btn-close-goal-modal">&times;</button>
+        </div>
+        <form id="frm-goal-config">
+          <input type="hidden" id="hdn-goal-id" />
+          
+          <div class="form-group">
+            <label for="txt-goal-zikir">Zikir Name</label>
+            <input type="text" id="txt-goal-zikir" class="text-input" placeholder="e.g. Astagfirullah" required />
+          </div>
+
+          <div class="form-group">
+            <label for="sel-goal-period">Timeline Period</label>
+            <select id="sel-goal-period" class="custom-select" style="padding: 0.8rem 1rem;">
+              <option value="daily">Daily Target</option>
+              <option value="weekly">Weekly Target</option>
+              <option value="monthly">Monthly Target</option>
+              <option value="yearly">Yearly Target</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="num-goal-target">Target Count</label>
+            <input type="number" id="num-goal-target" class="text-input" min="1" placeholder="e.g. 1000" required />
+          </div>
+
+          <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+            <button type="button" class="btn-primary-form" id="btn-delete-goal" style="background: rgba(235,87,87,0.15); color: var(--secondary-accent); border: 1px solid var(--secondary-accent); flex: 1; margin-top: 0;">Delete Goal</button>
+            <button type="submit" class="btn-primary-form" style="flex: 1; margin-top: 0;">Save Target</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Data Import Modal Dialog -->
+    <div class="modal-overlay" id="import-modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <span class="modal-title">Import Zikir Data</span>
+          <button class="close-modal-btn" id="btn-close-import-modal">&times;</button>
+        </div>
+        <div class="form-group">
+          <label for="txt-import-json">Paste Exported JSON Data</label>
+          <textarea id="txt-import-json" class="note-textarea" style="height: 180px;" placeholder="Paste JSON here..."></textarea>
+        </div>
+        <button class="btn-primary-form" id="btn-submit-import">Restore Data</button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
