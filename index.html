@@ -44,6 +44,17 @@
               <button class="reset-btn" id="btn-reset-counter" title="Reset this day's count">Reset</button>
             </div>
 
+            <!-- Active Zikir Dropdown Selector -->
+            <div class="zikir-selector-wrapper" style="width: 100%; max-width: 280px; margin: 0 auto 1.5rem auto;">
+              <select id="select-active-zikir" class="custom-select" aria-label="Select Zikir target">
+                <option value="Astagfirullah">Astagfirullah</option>
+                <option value="Subhanallah">Subhanallah</option>
+                <option value="Alhamdulillah">Alhamdulillah</option>
+                <option value="Darood">Darood</option>
+                <option value="Lailaha Illallah">Lailaha Illallah</option>
+              </select>
+            </div>
+
             <!-- Tactile sphere -->
             <div class="button-ring-wrapper">
               <canvas id="click-particle-canvas" class="particle-canvas" width="360" height="360"></canvas>
@@ -127,8 +138,9 @@
         </div>
         <form id="frm-config-target">
           <div class="form-group">
-            <label for="num-daily-target">Daily Astagfirullah Goal</label>
-            <input type="number" id="num-daily-target" class="text-input" min="1" placeholder="e.g. 1000" required />
+            <label for="num-daily-target" id="lbl-modal-target-title">Daily Goal Target</label>
+            <input type="number" id="num-daily-target" class="text-input" min="100" max="12000" placeholder="Min 100, Max 12000" required />
+            <div style="font-size: 0.76rem; color: var(--text-dim); margin-top: 0.25rem;">Specify a daily target between 100 and 12,000 counts.</div>
           </div>
           <button type="submit" class="btn-primary-form">Save Target</button>
         </form>

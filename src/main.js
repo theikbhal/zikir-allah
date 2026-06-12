@@ -2,6 +2,7 @@ import * as db from './tracker.js';
 
 // Global variables
 let activeDate = new Date();
+let activeZikir = 'Astagfirullah';
 let audioCtx = null;
 
 // Synthesize premium woodblock tap click sound using Web Audio API
@@ -120,14 +121,24 @@ function initParticleEngine() {
 
 // Update Active day counter and dial views
 function updateCounterView() {
+  const select = document.getElementById('select-active-zikir');
+  if (select) {
+    activeZikir = select.value;
+  }
+  
   const dateStr = db.getLocalDateString(activeDate);
-  const count = db.getDayCount(dateStr);
-  const target = db.getTarget();
+  const count = db.getZikirCount(activeZikir, dateStr);
+  const target = db.getZikirTarget(activeZikir, dateStr);
   
   // Update texts
   document.getElementById('lbl-zikir-count').textContent = count;
   document.getElementById('lbl-zikir-target').textContent = `Goal: ${target}`;
   document.getElementById('lbl-target-val').textContent = target;
+  
+  const labelEl = document.querySelector('.click-btn-label');
+  if (labelEl) {
+    labelEl.textContent = activeZikir;
+  }
   
   // Set date title labels
   const isToday = db.getLocalDateString(new Date()) === dateStr;
@@ -167,7 +178,7 @@ function triggerCountIncrement(amount = 1) {
   }
   
   const dateStr = db.getLocalDateString(activeDate);
-  db.incrementCount(amount, dateStr);
+  db.incrementCount(activeZikir, amount, dateStr);
   
   updateCounterView();
   refreshCalendarGrid();
@@ -200,17 +211,17 @@ function refreshCalendarGrid() {
   
   const todayStr = db.getLocalDateString(new Date());
   const activeStr = db.getLocalDateString(activeDate);
-  const target = db.getTarget();
   
   // Add active month cells
   for (let d = 1; d <= totalDays; d++) {
     const cellDateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
     const isTodayClass = cellDateStr === todayStr ? 'today' : '';
-    const isActiveClass = cellDateStr === activeStr ? 'today' : ''; // Highlight selected day too
+    const isActiveClass = cellDateStr === activeStr ? 'today' : '';
     
-    // Get count and calc rate
-    const count = db.getDayCount(cellDateStr);
-    const rate = target > 0 ? count / target : 0;
+    // Get count and target for active zikir on this cell date
+    const count = db.getZikirCount(activeZikir, cellDateStr);
+    const cellTarget = db.getZikirTarget(activeZikir, cellDateStr);
+    const rate = cellTarget > 0 ? count / cellTarget : 0;
     
     let completeClass = 'day-complete-0';
     if (rate >= 1.0) completeClass = 'day-complete-100';
@@ -219,7 +230,7 @@ function refreshCalendarGrid() {
     else if (rate >= 0.25) completeClass = 'day-complete-25';
     
     gridHtml += `
-      <div class="calendar-day-cell ${isTodayClass} ${isActiveClass} ${completeClass}" data-date="${cellDateStr}" title="Recitations: ${count}">
+      <div class="calendar-day-cell ${isTodayClass} ${isActiveClass} ${completeClass}" data-date="${cellDateStr}" title="${escapeHtml(activeZikir)}: ${count}">
         ${d}
       </div>
     `;
@@ -288,17 +299,25 @@ function initTrackerActions() {
   // Reset counts triggers
   document.getElementById('btn-reset-counter').addEventListener('click', () => {
     const dateStr = db.getLocalDateString(activeDate);
-    const count = db.getDayCount(dateStr);
+    const count = db.getZikirCount(activeZikir, dateStr);
     if (count === 0) return;
     
-    if (confirm(`Reset counts for ${activeDate.toDateString()}?`)) {
+    if (confirm(`Reset counts of ${activeZikir} for ${activeDate.toDateString()}?`)) {
       const counts = db.getCounts();
-      counts[dateStr] = 0;
+      if (!counts[dateStr]) counts[dateStr] = {};
+      counts[dateStr][activeZikir] = 0;
       db.saveCounts(counts);
       
       updateCounterView();
       refreshCalendarGrid();
     }
+  });
+
+  // Dropdown selector change
+  document.getElementById('select-active-zikir').addEventListener('change', (e) => {
+    activeZikir = e.target.value;
+    updateCounterView();
+    refreshCalendarGrid();
   });
   
   // Increments panel triggers
@@ -327,11 +346,16 @@ function initConfigModal() {
   const close = document.getElementById('btn-close-config-modal');
   const form = document.getElementById('frm-config-target');
   const input = document.getElementById('num-daily-target');
+  const modalTitle = document.getElementById('lbl-modal-target-title');
   
   if (!modal || !form) return;
   
   trigger.addEventListener('click', () => {
-    input.value = db.getTarget();
+    const currentTarget = db.getZikirTarget(activeZikir, db.getLocalDateString(activeDate));
+    input.value = currentTarget;
+    if (modalTitle) {
+      modalTitle.textContent = `Daily ${activeZikir} Goal`;
+    }
     modal.classList.add('active');
   });
   
@@ -342,9 +366,12 @@ function initConfigModal() {
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const val = parseInt(input.value, 10);
-    if (isNaN(val) || val <= 0) return;
+    if (isNaN(val) || val < 100 || val > 12000) {
+      alert('Goal target must be between 100 and 12,000 counts.');
+      return;
+    }
     
-    db.saveTarget(val);
+    db.saveZikirTarget(activeZikir, val, db.getLocalDateString(activeDate));
     modal.classList.remove('active');
     updateCounterView();
     refreshCalendarGrid();

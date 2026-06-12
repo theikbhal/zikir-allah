@@ -1,8 +1,10 @@
+export const ZIKIRS = ['Astagfirullah', 'Subhanallah', 'Alhamdulillah', 'Darood', 'Lailaha Illallah'];
+
 const KEYS = {
-  COUNTS: 'zk_astagfirullah_counts',
+  COUNTS: 'zk_counts_v2',
+  TARGETS: 'zk_targets_v2',
   NOTES: 'zk_notes',
-  THEME: 'zk_theme',
-  TARGET: 'zk_target'
+  THEME: 'zk_theme'
 };
 
 // Get formatted date string YYYY-MM-DD
@@ -23,16 +25,46 @@ export function saveCounts(counts) {
   localStorage.setItem(KEYS.COUNTS, JSON.stringify(counts));
 }
 
-export function getDayCount(dateStr = getLocalDateString()) {
-  return getCounts()[dateStr] || 0;
+export function getZikirCount(zikir, dateStr = getLocalDateString()) {
+  const counts = getCounts();
+  return (counts[dateStr] && counts[dateStr][zikir]) || 0;
 }
 
-export function incrementCount(amount = 1, dateStr = getLocalDateString()) {
+export function incrementCount(zikir, amount = 1, dateStr = getLocalDateString()) {
   const counts = getCounts();
-  counts[dateStr] = (counts[dateStr] || 0) + amount;
-  if (counts[dateStr] < 0) counts[dateStr] = 0;
+  if (!counts[dateStr]) {
+    counts[dateStr] = {};
+  }
+  counts[dateStr][zikir] = (counts[dateStr][zikir] || 0) + amount;
+  if (counts[dateStr][zikir] < 0) {
+    counts[dateStr][zikir] = 0;
+  }
   saveCounts(counts);
-  return counts[dateStr];
+  return counts[dateStr][zikir];
+}
+
+// Targets database per date and zikir
+export function getTargets() {
+  const data = localStorage.getItem(KEYS.TARGETS);
+  return data ? JSON.parse(data) : {};
+}
+
+export function saveTargets(targets) {
+  localStorage.setItem(KEYS.TARGETS, JSON.stringify(targets));
+}
+
+export function getZikirTarget(zikir, dateStr = getLocalDateString()) {
+  const targets = getTargets();
+  return (targets[dateStr] && targets[dateStr][zikir]) || 1000;
+}
+
+export function saveZikirTarget(zikir, target, dateStr = getLocalDateString()) {
+  const targets = getTargets();
+  if (!targets[dateStr]) {
+    targets[dateStr] = {};
+  }
+  targets[dateStr][zikir] = target;
+  saveTargets(targets);
 }
 
 // Notes database
@@ -59,16 +91,6 @@ export function saveDayNote(text, dateStr = getLocalDateString()) {
   saveNotes(notes);
 }
 
-// Targets database
-export function getTarget() {
-  const val = localStorage.getItem(KEYS.TARGET);
-  return val ? parseInt(val, 10) : 1000;
-}
-
-export function saveTarget(val) {
-  localStorage.setItem(KEYS.TARGET, val);
-}
-
 // Theme settings
 export function getTheme() {
   return localStorage.getItem(KEYS.THEME) || 'dark';
@@ -76,4 +98,19 @@ export function getTheme() {
 
 export function saveTheme(theme) {
   localStorage.setItem(KEYS.THEME, theme);
+}
+
+// Day completion rate calculated across all 5 Zikirs
+export function getDayCompletionRate(dateStr) {
+  const counts = getCounts()[dateStr] || {};
+  const targets = getTargets()[dateStr] || {};
+  
+  let totalRate = 0;
+  ZIKIRS.forEach(zikir => {
+    const count = counts[zikir] || 0;
+    const target = targets[zikir] || 1000;
+    totalRate += Math.min(count / target, 1.0);
+  });
+  
+  return totalRate / ZIKIRS.length;
 }
