@@ -11,7 +11,6 @@ function playTapSound() {
     if (!audioCtx) {
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     }
-    // Resume context if suspended (browser security autoplays)
     if (audioCtx.state === 'suspended') {
       audioCtx.resume();
     }
@@ -23,23 +22,133 @@ function playTapSound() {
     
     osc.type = 'triangle';
     osc.frequency.setValueAtTime(800, audioCtx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.06);
+    osc.frequency.exponentialRampToValueAtTime(120, audioCtx.currentTime + 0.05);
     
-    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+    gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
     
     osc.start();
-    osc.stop(audioCtx.currentTime + 0.06);
+    osc.stop(audioCtx.currentTime + 0.05);
   } catch (err) {
     console.warn('Audio synth failed:', err);
   }
 }
 
-// Trigger mobile haptic feedback vibration if API supported
+// Trigger mobile vibration haptics
 function triggerHaptic() {
   if (navigator.vibrate) {
-    navigator.vibrate(12);
+    navigator.vibrate(10);
   }
+}
+
+// Particle Tap Click Animation Engine
+let particles = [];
+let animationId = null;
+
+function initParticleEngine() {
+  const canvas = document.getElementById('click-particle-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy -= 0.06; // float upwards (convection draft)
+      p.alpha -= 0.024; // fade out rate
+      p.size *= 0.97; // shrink rate
+      
+      if (p.alpha <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      
+      ctx.save();
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = p.color;
+      
+      // Draw glowing particle star
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.shadowBlur = 8;
+      ctx.shadowColor = p.color;
+      ctx.fill();
+      ctx.restore();
+    }
+    
+    if (particles.length > 0) {
+      animationId = requestAnimationFrame(animate);
+    } else {
+      animationId = null;
+    }
+  }
+  
+  window.spawnParticles = function() {
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+    
+    const activeTheme = db.getTheme();
+    let colors = ['#ffd700', '#ffecb3', '#ffc107']; // Gold default
+    if (activeTheme === 'dark') {
+      colors = ['#00e676', '#b9f6ca', '#69f0ae']; // Emerald
+    } else if (activeTheme === 'night') {
+      colors = ['#ffd700', '#ff1744', '#ff8a80']; // Gold + Crimson
+    }
+    
+    const count = 10 + Math.floor(Math.random() * 8);
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 1.2 + Math.random() * 3.2;
+      
+      particles.push({
+        x: centerX,
+        y: centerY,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        size: 3 + Math.random() * 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        alpha: 1.0
+      });
+    }
+    
+    if (!animationId) {
+      animate();
+    }
+  };
+}
+
+// Quote Carousel Rotator
+const QUOTES = [
+  { text: '"Verily, in the remembrance of Allah do hearts find rest."', source: "Surah Ar-Ra'd 13:28" },
+  { text: '"Remember Me; I will remember you."', source: "Surah Al-Baqarah 2:152" },
+  { text: '"Successful indeed are the believers... who are constant in their praise."', source: "Surah Al-Mu'minun 23:1" },
+  { text: '"The best remembrance is Lailaha Illallah."', source: "Hadith Sharif" },
+  { text: '"Send blessings upon me, for it purifies your souls."', source: "Hadith Sharif" }
+];
+
+function initQuotesRotator() {
+  const textEl = document.getElementById('quote-text');
+  const srcEl = document.getElementById('quote-source');
+  const banner = document.getElementById('quotes-banner');
+  if (!textEl || !srcEl || !banner) return;
+  
+  let index = 0;
+  setInterval(() => {
+    banner.style.opacity = 0;
+    banner.style.transform = 'translateY(-4px)';
+    
+    setTimeout(() => {
+      index = (index + 1) % QUOTES.length;
+      textEl.textContent = QUOTES[index].text;
+      srcEl.textContent = QUOTES[index].source;
+      
+      banner.style.opacity = 1;
+      banner.style.transform = 'translateY(0)';
+    }, 400);
+  }, 9000);
 }
 
 // Set active theme style
@@ -47,7 +156,6 @@ function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
   db.saveTheme(theme);
   
-  // Update theme selectors UI
   document.querySelectorAll('.theme-card').forEach(card => {
     if (card.getAttribute('data-theme') === theme) {
       card.classList.add('active');
@@ -72,7 +180,7 @@ function renderProfile() {
   }
 }
 
-// Render tabs list switches
+// Tab navigation handler
 function initTabSwitcher() {
   const tabs = document.querySelectorAll('.tab-btn');
   const sections = document.querySelectorAll('.tab-section');
@@ -89,7 +197,6 @@ function initTabSwitcher() {
         section.classList.add('active');
       }
       
-      // Perform tab-specific refreshes
       if (targetId === 'section-tracker') {
         refreshTrackerTab();
       } else if (targetId === 'section-goals') {
@@ -103,21 +210,18 @@ function initTabSwitcher() {
   });
 }
 
-// Initialize active Zikir select choices based on goals
+// Populate dropdown based on goals
 function populateZikirDropdown() {
   const select = document.getElementById('select-active-zikir');
   if (!select) return;
   
   const goals = db.getGoals();
-  // Filter unique Zikirs
   const uniqueZikirs = [...new Set(goals.map(g => g.zikir))];
   
-  // Fallbacks if no goals are set
   if (uniqueZikirs.length === 0) {
     uniqueZikirs.push('Darood');
   }
   
-  // Remember previous selected value
   const prevVal = select.value || uniqueZikirs[0];
   
   select.innerHTML = uniqueZikirs.map(z => `<option value="${escapeHtml(z)}">${escapeHtml(z)}</option>`).join('');
@@ -130,7 +234,7 @@ function populateZikirDropdown() {
   updateClickerDisplay();
 }
 
-// Helper to escape HTML characters
+// Escape HTML utility
 function escapeHtml(text) {
   const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
   return String(text).replace(/[&<>"']/g, m => map[m]);
@@ -146,28 +250,25 @@ function updateClickerDisplay() {
   const logs = db.getZikirLogs();
   const currentCount = (logs[dateStr] && logs[dateStr][activeZikir]) || 0;
   
-  // Find target from goals matching active zikir
   const goals = db.getGoals();
   const dailyGoal = goals.find(g => g.zikir === activeZikir && g.period === 'daily');
   const target = dailyGoal ? dailyGoal.target : 1000;
   
-  // Update elements
   document.getElementById('lbl-zikir-count').textContent = currentCount;
   document.getElementById('lbl-active-zikir-name').textContent = activeZikir;
   document.getElementById('lbl-active-zikir-target').textContent = `Goal: ${target}`;
   
-  // Update SVG Progress ring
   const circle = document.getElementById('ring-progress-bar');
   if (circle) {
     const radius = 110;
-    const circumference = 2 * Math.PI * radius; // ~691.15
+    const circumference = 2 * Math.PI * radius;
     const progress = Math.min(currentCount / target, 1);
     const offset = circumference - (progress * circumference);
     circle.style.strokeDashoffset = offset;
   }
 }
 
-// Populate Daily goal progress cards under Tracker tab
+// Populate daily goals lists
 function refreshTrackerTab() {
   populateZikirDropdown();
   updateClickerDisplay();
@@ -226,7 +327,6 @@ function refreshGoalsTab() {
     return;
   }
   
-  // Show active counts based on period
   goalsList.innerHTML = goals.map(goal => {
     const sum = db.getPeriodSum(goal.period, goal.zikir, activeDate);
     const progressPercent = Math.min((sum / goal.target) * 100, 100);
@@ -248,7 +348,6 @@ function refreshGoalsTab() {
     `;
   }).join('');
   
-  // Bind click handlers to edit goals
   goalsList.querySelectorAll('.goal-card').forEach(card => {
     card.addEventListener('click', () => {
       const goalId = card.getAttribute('data-id');
@@ -271,66 +370,52 @@ function refreshCalendarTab() {
   const year = calendarPivotDate.getFullYear();
   const month = calendarPivotDate.getMonth();
   
-  // Format Month Title
   const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   monthLabel.textContent = `${months[month]} ${year}`;
   
-  // Calculate first day and total days
-  // JS getDay(): 0 is Sunday, adjust to 1 (Monday) as first weekday
   const firstDayIndex = (new Date(year, month, 1).getDay() + 6) % 7;
   const totalDays = new Date(year, month + 1, 0).getDate();
   const prevMonthTotalDays = new Date(year, month, 0).getDate();
   
   let gridHtml = '';
   
-  // Previous month trailing days
   for (let i = firstDayIndex - 1; i >= 0; i--) {
     const dayNum = prevMonthTotalDays - i;
     gridHtml += `<div class="calendar-day-cell other-month">${dayNum}</div>`;
   }
   
-  // Active month days
   const todayStr = db.getLocalDateString(new Date());
   for (let d = 1; d <= totalDays; d++) {
     const cellDateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
     const isToday = cellDateStr === todayStr ? 'today' : '';
     
-    // Get completion rate (0.0 to 1.0)
     const rate = db.getDayCompletionRate(cellDateStr);
     let completeClass = 'day-complete-0';
     if (rate >= 1.0) completeClass = 'day-complete-100';
-    else if (rate >= 0.75) completeClass = 'day-complete-77';
+    else if (rate >= 0.75) completeClass = 'day-complete-75';
     else if (rate >= 0.5) completeClass = 'day-complete-50';
     else if (rate >= 0.25) completeClass = 'day-complete-25';
-    
-    // Remap rate names to standard CSS ranges
-    if (completeClass === 'day-complete-77') completeClass = 'day-complete-75';
     
     gridHtml += `<div class="calendar-day-cell ${isToday} ${completeClass}" data-date="${cellDateStr}">${d}</div>`;
   }
   
   grid.innerHTML = gridHtml;
   
-  // Bind date cells to open details/notes on click
   grid.querySelectorAll('.calendar-day-cell[data-date]').forEach(cell => {
     cell.addEventListener('click', () => {
       const selectedStr = cell.getAttribute('data-date');
       activeDate = new Date(selectedStr);
-      
-      // Navigate to Tracker and refresh to display that day
       document.querySelector('.tab-btn[data-target="section-tracker"]').click();
     });
   });
   
-  // Update Timeline Stat summary counters
+  // Stats summary counters
   const logs = db.getZikirLogs();
   
-  // Today's total count
   const todayStrKey = db.getLocalDateString(activeDate);
   const todayVal = Object.values(logs[todayStrKey] || {}).reduce((a, b) => a + b, 0);
   document.getElementById('lbl-stats-today').textContent = todayVal;
   
-  // Weekly total count
   let weeklyVal = 0;
   const startOfWeek = new Date(activeDate.getTime());
   const day = startOfWeek.getDay();
@@ -345,7 +430,6 @@ function refreshCalendarTab() {
   }
   document.getElementById('lbl-stats-weekly').textContent = weeklyVal;
   
-  // Monthly total count
   let monthlyVal = 0;
   for (let i = 1; i <= totalDays; i++) {
     const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
@@ -353,7 +437,6 @@ function refreshCalendarTab() {
   }
   document.getElementById('lbl-stats-monthly').textContent = monthlyVal;
   
-  // Yearly total count
   let yearlyVal = 0;
   Object.keys(logs).forEach(dateKey => {
     if (dateKey.startsWith(`${year}-`)) {
@@ -403,15 +486,11 @@ function initSettingsForm() {
     alert('Profile settings saved successfully!');
   });
   
-  // Set up export/import handlers
   document.getElementById('btn-data-export').addEventListener('click', () => {
     const data = db.exportDataAsJson();
-    
-    // Copy to clipboard
     navigator.clipboard.writeText(data).then(() => {
       alert('Data exported and copied to clipboard! Save it as a backup text file.');
     }).catch(() => {
-      // Fallback
       alert('Exported Data:\n\n' + data);
     });
   });
@@ -433,7 +512,6 @@ function initSettingsForm() {
     if (success) {
       alert('Data restored successfully!');
       document.getElementById('import-modal').classList.remove('active');
-      // Refresh current view
       refreshTrackerTab();
       renderProfile();
       applyTheme(db.getTheme());
@@ -506,13 +584,11 @@ function initGoalModal() {
     const goals = db.getGoals();
     
     if (id) {
-      // Edit mode
       const index = goals.findIndex(g => g.id === id);
       if (index !== -1) {
         goals[index] = { id, zikir, period, target };
       }
     } else {
-      // Add mode
       if (goals.length >= 5) {
         alert('Maximum limits reached. You can set at most 5 active goals.');
         modal.classList.remove('active');
@@ -554,32 +630,34 @@ function initTrackerActions() {
   
   if (!clickBtn || !zikirSelect) return;
   
-  // Big Zikir Tap button
   clickBtn.addEventListener('click', () => {
     playTapSound();
     triggerHaptic();
+    if (window.spawnParticles) {
+      window.spawnParticles();
+    }
     db.incrementZikir(activeZikir, 1);
     updateClickerDisplay();
   });
   
-  // Zikir active selector change
   zikirSelect.addEventListener('change', () => {
     activeZikir = zikirSelect.value;
     updateClickerDisplay();
   });
   
-  // Quick increments
   document.querySelectorAll('.inc-btn[data-val]').forEach(btn => {
     btn.addEventListener('click', () => {
       const val = parseInt(btn.getAttribute('data-val'), 10);
       playTapSound();
       triggerHaptic();
+      if (window.spawnParticles) {
+        window.spawnParticles();
+      }
       db.incrementZikir(activeZikir, val);
       updateClickerDisplay();
     });
   });
   
-  // Subtract one / Reset
   document.getElementById('btn-sub-one').addEventListener('click', () => {
     db.incrementZikir(activeZikir, -1);
     updateClickerDisplay();
@@ -598,7 +676,7 @@ function initTrackerActions() {
   });
 }
 
-// Bind Notes saving on text changes
+// Bind Notes saving
 function initNotesActions() {
   const dailyText = document.getElementById('txt-note-daily');
   const weeklyText = document.getElementById('txt-note-weekly');
@@ -653,13 +731,11 @@ function initThemeSelectors() {
   });
 }
 
-// Window load init hooks
+// Init hooks on window load
 window.addEventListener('DOMContentLoaded', () => {
-  // 1. Theme and Profile init
   applyTheme(db.getTheme());
   renderProfile();
   
-  // 2. Event Listeners init
   initTabSwitcher();
   initTrackerActions();
   initGoalModal();
@@ -668,6 +744,8 @@ window.addEventListener('DOMContentLoaded', () => {
   initThemeSelectors();
   initSettingsForm();
   
-  // 3. Render Dashboard Tracker
+  initParticleEngine();
+  initQuotesRotator();
+  
   refreshTrackerTab();
 });

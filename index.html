@@ -8,6 +8,10 @@
     <meta name="description" content="A simple, premium, and fully local Zikir tracking application. Set goals, count daily, view completion calendars, and log notes." />
   </head>
   <body>
+    <!-- Ambient glow decorative layers -->
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+
     <div class="app-wrapper">
       
       <!-- Top header banner -->
@@ -20,6 +24,12 @@
           <div class="profile-avatar" id="avatar-display">Z</div>
         </div>
       </header>
+
+      <!-- Quotes Banner -->
+      <div class="quotes-banner" id="quotes-banner">
+        <p class="quote-text" id="quote-text">"Verily, in the remembrance of Allah do hearts find rest."</p>
+        <p class="quote-source" id="quote-source">Surah Ar-Ra'd 13:28</p>
+      </div>
 
       <!-- Scrollable Tab Navigation Controls -->
       <nav class="nav-tabs" aria-label="App sections">
@@ -48,6 +58,7 @@
 
               <!-- Clicker Dial Button -->
               <div class="button-ring-wrapper">
+                <canvas id="click-particle-canvas" class="particle-canvas" width="360" height="360"></canvas>
                 <svg class="progress-svg">
                   <circle class="progress-track" cx="130" cy="130" r="110" />
                   <circle class="progress-bar" id="ring-progress-bar" cx="130" cy="130" r="110" stroke-dasharray="691.15" stroke-dashoffset="691.15" />
