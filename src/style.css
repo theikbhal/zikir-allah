@@ -532,8 +532,22 @@ h1 span {
 }
 
 .calendar-day-cell.today {
-  border: 1.25px solid var(--text-main);
-  box-shadow: 0 0 6px var(--glow-color);
+  position: relative;
+}
+
+.calendar-day-cell.today::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--text-main);
+}
+
+.calendar-day-cell.active {
+  border: 1.5px solid var(--text-main);
+  box-shadow: 0 0 8px var(--glow-color);
 }
 
 /* Calendar heatmap color codes */

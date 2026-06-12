@@ -1,5 +1,15 @@
 import * as db from './tracker.js';
 
+// Helper to escape HTML characters
+function escapeHtml(str) {
+  if (typeof str !== 'string') return '';
+  return str.replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+}
+
 // Global variables
 let activeDate = new Date();
 let activeZikir = 'Astagfirullah';
@@ -216,12 +226,11 @@ function refreshCalendarGrid() {
   for (let d = 1; d <= totalDays; d++) {
     const cellDateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
     const isTodayClass = cellDateStr === todayStr ? 'today' : '';
-    const isActiveClass = cellDateStr === activeStr ? 'today' : '';
+    const isActiveClass = cellDateStr === activeStr ? 'active' : '';
     
     // Get count and target for active zikir on this cell date
     const count = db.getZikirCount(activeZikir, cellDateStr);
-    const cellTarget = db.getZikirTarget(activeZikir, cellDateStr);
-    const rate = cellTarget > 0 ? count / cellTarget : 0;
+    const rate = db.getDayCompletionRate(cellDateStr);
     
     let completeClass = 'day-complete-0';
     if (rate >= 1.0) completeClass = 'day-complete-100';
@@ -246,8 +255,8 @@ function refreshCalendarGrid() {
       updateCounterView();
       
       // Update cell active selection styles immediately
-      grid.querySelectorAll('.calendar-day-cell').forEach(c => c.classList.remove('today'));
-      cell.classList.add('today');
+      grid.querySelectorAll('.calendar-day-cell').forEach(c => c.classList.remove('active'));
+      cell.classList.add('active');
     });
   });
 }
