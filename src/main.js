@@ -15,6 +15,128 @@ let activeDate = new Date();
 let activeZikir = 'Astagfirullah';
 let audioCtx = null;
 
+// Query parameter customizations & direction state
+let customZikir = null;
+let isReverse = false;
+let customCta = null;
+let customColor = null;
+
+// Accent Color Dynamic Helper
+function applyCustomColor(color) {
+  if (!color) return;
+  document.documentElement.style.setProperty('--primary-accent', color);
+  
+  // Extract RGB components for glows and transparency
+  const rgb = getRgbOfColor(color);
+  if (rgb) {
+    document.documentElement.style.setProperty('--primary-accent-rgb', rgb);
+  }
+}
+
+function getRgbOfColor(colorStr) {
+  try {
+    const tempDiv = document.createElement('div');
+    tempDiv.style.color = colorStr;
+    document.body.appendChild(tempDiv);
+    const computed = window.getComputedStyle(tempDiv).color;
+    document.body.removeChild(tempDiv);
+    const match = computed.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+    return match ? `${match[1]}, ${match[2]}, ${match[3]}` : null;
+  } catch (e) {
+    console.warn("Color parsing failed:", e);
+    return null;
+  }
+}
+
+// Direction UI Helper
+function updateDirectionUi() {
+  const btn = document.getElementById('btn-toggle-direction');
+  if (btn) {
+    btn.innerHTML = isReverse ? '⬇️ <span class="hide-mobile">Down</span>' : '⬆️ <span class="hide-mobile">Up</span>';
+    btn.title = isReverse ? 'Count Direction: Down (Reverse)' : 'Count Direction: Up (Normal)';
+  }
+}
+
+// Parse Query Parameters
+function parseQueryParameters() {
+  const params = new URLSearchParams(window.location.search);
+  
+  // 1. Zikir text (?zikir= or ?z=)
+  const zikirParam = params.get('zikir') || params.get('z');
+  if (zikirParam) {
+    customZikir = zikirParam.trim();
+    // Add custom zikir to the dropdown if it does not exist
+    const select = document.getElementById('select-active-zikir');
+    if (select) {
+      let optionExists = false;
+      for (let i = 0; i < select.options.length; i++) {
+        if (select.options[i].value === customZikir) {
+          optionExists = true;
+          break;
+        }
+      }
+      if (!optionExists) {
+        const opt = document.createElement('option');
+        opt.value = customZikir;
+        opt.textContent = customZikir;
+        select.appendChild(opt);
+      }
+      select.value = customZikir;
+      activeZikir = customZikir;
+    }
+  }
+  
+  // 2. Goal (?goal= or ?g=)
+  const goalParam = params.get('goal') || params.get('g');
+  if (goalParam) {
+    const goalVal = parseInt(goalParam, 10);
+    if (!isNaN(goalVal) && goalVal >= 1) {
+      const dateStr = db.getLocalDateString(activeDate);
+      db.saveZikirTarget(activeZikir, goalVal, dateStr);
+    }
+  }
+  
+  // 3. CTA Link/Text (?cta=)
+  const ctaParam = params.get('cta');
+  if (ctaParam) {
+    customCta = ctaParam.trim();
+  }
+  
+  // 4. Accent Theme Color (?color= or ?c=)
+  const colorParam = params.get('color') || params.get('c');
+  if (colorParam) {
+    customColor = colorParam.trim();
+    applyCustomColor(customColor);
+  }
+  
+  // 5. Direction (?direction= or ?dir=)
+  const dirParam = params.get('direction') || params.get('dir');
+  if (dirParam === 'reverse' || dirParam === 'down') {
+    isReverse = true;
+  }
+  updateDirectionUi();
+}
+
+// CTA Helper
+function applyCustomCta() {
+  const wrapper = document.getElementById('wrapper-zikir-cta');
+  const link = document.getElementById('lnk-zikir-cta');
+  if (wrapper && link) {
+    if (customCta) {
+      link.textContent = customCta;
+      if (customCta.startsWith('http://') || customCta.startsWith('https://')) {
+        link.href = customCta;
+      } else {
+        link.removeAttribute('href'); // Treat as text
+        link.style.cursor = 'default';
+      }
+      wrapper.style.display = 'block';
+    } else {
+      wrapper.style.display = 'none';
+    }
+  }
+}
+
 // Synthesize premium woodblock tap click sound using Web Audio API
 function playTapSound() {
   try {
@@ -141,7 +263,8 @@ function updateCounterView() {
   const target = db.getZikirTarget(activeZikir, dateStr);
   
   // Update texts
-  document.getElementById('lbl-zikir-count').textContent = count;
+  const displayCount = isReverse ? Math.max(0, target - count) : count;
+  document.getElementById('lbl-zikir-count').textContent = displayCount;
   document.getElementById('lbl-zikir-target').textContent = `Goal: ${target}`;
   document.getElementById('lbl-target-val').textContent = target;
   
@@ -274,6 +397,11 @@ function applyTheme(theme) {
       btn.style.boxShadow = 'none';
     }
   });
+  
+  // Re-apply custom accent color if customColor parameter is present
+  if (customColor) {
+    applyCustomColor(customColor);
+  }
 }
 
 function initThemeSwitcher() {
@@ -414,6 +542,10 @@ window.addEventListener('DOMContentLoaded', () => {
   initCalendarNavigation();
   initThemeSwitcher();
   initConfigModal();
+  
+  // Parse parameters and custom styles
+  parseQueryParameters();
+  applyCustomCta();
   
   // Main view refresh
   updateCounterView();
