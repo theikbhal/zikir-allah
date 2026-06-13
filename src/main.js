@@ -285,6 +285,12 @@ function updateCounterView() {
   if (labelEl) {
     labelEl.textContent = activeZikir;
   }
+
+  // Update header main title
+  const headerTitle = document.getElementById('lbl-header-title');
+  if (headerTitle) {
+    headerTitle.textContent = activeZikir;
+  }
   
   // Set date title labels
   const isToday = db.getLocalDateString(new Date()) === dateStr;
@@ -476,36 +482,18 @@ function initTrackerActions() {
   // Dropdown selector change
   document.getElementById('select-active-zikir').addEventListener('change', (e) => {
     if (e.target.value === '__custom__') {
-      const customVal = prompt("Enter custom Dhikr phrase:");
-      if (customVal && customVal.trim()) {
-        const cleanVal = customVal.trim();
-        const select = e.target;
-        let optionExists = false;
-        for (let i = 0; i < select.options.length; i++) {
-          if (select.options[i].value === cleanVal) {
-            optionExists = true;
-            break;
-          }
-        }
-        if (!optionExists) {
-          const opt = document.createElement('option');
-          opt.value = cleanVal;
-          opt.textContent = cleanVal;
-          // Insert before the last option which is "+ Add Custom Dhikr..."
-          select.insertBefore(opt, select.options[select.options.length - 1]);
-        }
-        select.value = cleanVal;
-        activeZikir = cleanVal;
-      } else {
-        // Revert to current active zikir if cancelled
-        e.target.value = activeZikir;
-        return;
+      const modal = document.getElementById('custom-zikir-modal');
+      const input = document.getElementById('txt-custom-zikir-input');
+      if (modal && input) {
+        input.value = '';
+        modal.classList.add('active');
+        input.focus();
       }
     } else {
       activeZikir = e.target.value;
+      updateCounterView();
+      refreshCalendarGrid();
     }
-    updateCounterView();
-    refreshCalendarGrid();
   });
   
   // Increments panel triggers
@@ -752,6 +740,49 @@ function startAutomationFromParams(delay, targetClicks) {
   }
 }
 
+function initCustomZikirModal() {
+  const modal = document.getElementById('custom-zikir-modal');
+  const closeBtn = document.getElementById('btn-close-custom-zikir-modal');
+  const form = document.getElementById('frm-custom-zikir');
+  const input = document.getElementById('txt-custom-zikir-input');
+  const select = document.getElementById('select-active-zikir');
+
+  if (!modal || !form || !select) return;
+
+  closeBtn.addEventListener('click', () => {
+    modal.classList.remove('active');
+    // Revert select option value to current activeZikir
+    select.value = activeZikir;
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const cleanVal = input.value.trim();
+    if (cleanVal) {
+      let optionExists = false;
+      for (let i = 0; i < select.options.length; i++) {
+        if (select.options[i].value === cleanVal) {
+          optionExists = true;
+          break;
+        }
+      }
+      if (!optionExists) {
+        const opt = document.createElement('option');
+        opt.value = cleanVal;
+        opt.textContent = cleanVal;
+        // Insert before the last option which is "+ Add Custom Dhikr..."
+        select.insertBefore(opt, select.options[select.options.length - 1]);
+      }
+      select.value = cleanVal;
+      activeZikir = cleanVal;
+      
+      modal.classList.remove('active');
+      updateCounterView();
+      refreshCalendarGrid();
+    }
+  });
+}
+
 // Initial launch hooks
 window.addEventListener('DOMContentLoaded', () => {
   // Theme init
@@ -767,6 +798,7 @@ window.addEventListener('DOMContentLoaded', () => {
   initThemeSwitcher();
   initConfigModal();
   initAutomationModal();
+  initCustomZikirModal();
   
   // Parse parameters and custom styles
   parseQueryParameters();

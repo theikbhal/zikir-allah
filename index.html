@@ -19,7 +19,7 @@
       <header>
         <h1>
           <span>Dhikr Companion</span>
-          Astagfirullah
+          <span id="lbl-header-title">Astagfirullah</span>
         </h1>
         <div class="header-controls">
           <button class="icon-action-btn" id="btn-header-stop-automation" title="Stop Auto Clicker" style="display: none; background: #ff1744; color: #fff; border-color: #ff1744;">🛑 Stop</button>
@@ -184,7 +184,23 @@
         </form>
       </div>
     </div>
-
+    <!-- Custom Dhikr Modal dialog -->
+    <div class="modal-overlay" id="custom-zikir-modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <span class="modal-title">Add Custom Dhikr</span>
+          <button class="close-modal-btn" id="btn-close-custom-zikir-modal">&times;</button>
+        </div>
+        <form id="frm-custom-zikir">
+          <div class="form-group">
+            <label for="txt-custom-zikir-input">Dhikr Phrase</label>
+            <input type="text" id="txt-custom-zikir-input" class="text-input" placeholder="e.g. Subhanallah Wa Bihamdihi" required />
+            <div style="font-size: 0.76rem; color: var(--text-dim); margin-top: 0.25rem;">Enter the text you want to recite.</div>
+          </div>
+          <button type="submit" class="btn-primary-form" style="margin-top: 1rem; background: var(--primary-accent); color: #000;">Add Dhikr</button>
+        </form>
+      </div>
+    </div>
     <!-- Toast container -->
     <div id="toast-container" style="position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%); z-index: 1000; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 0.5rem;"></div>
 

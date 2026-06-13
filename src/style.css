@@ -26,8 +26,8 @@
   --bg-panel: #f2ede0;
   --bg-input: #ffffff;
   
-  --border-color: rgba(197, 155, 39, 0.15);
-  --border-hover: rgba(197, 155, 39, 0.35);
+  --border-color: rgba(var(--primary-accent-rgb), 0.15);
+  --border-hover: rgba(var(--primary-accent-rgb), 0.35);
   
   --text-main: #2b2518;
   --text-muted: #726854;
@@ -38,8 +38,8 @@
   --secondary-accent: #27ae60;
   --secondary-accent-rgb: 39, 174, 96;
   
-  --glow-color: rgba(197, 155, 39, 0.1);
-  --btn-shadow: 0 10px 25px rgba(197, 155, 39, 0.15);
+  --glow-color: rgba(var(--primary-accent-rgb), 0.1);
+  --btn-shadow: 0 10px 25px rgba(var(--primary-accent-rgb), 0.15);
 }
 
 /* 2. Dark Theme (Midnight Slate) */
@@ -50,8 +50,8 @@
   --bg-panel: #181d34;
   --bg-input: rgba(0, 0, 0, 0.3);
   
-  --border-color: rgba(0, 230, 118, 0.12);
-  --border-hover: rgba(0, 230, 118, 0.25);
+  --border-color: rgba(var(--primary-accent-rgb), 0.12);
+  --border-hover: rgba(var(--primary-accent-rgb), 0.25);
   
   --text-main: #f0f2f7;
   --text-muted: #959bb5;
@@ -62,8 +62,8 @@
   --secondary-accent: #ffb300;
   --secondary-accent-rgb: 255, 179, 0;
   
-  --glow-color: rgba(0, 230, 118, 0.2);
-  --btn-shadow: 0 12px 30px rgba(0, 230, 118, 0.22);
+  --glow-color: rgba(var(--primary-accent-rgb), 0.2);
+  --btn-shadow: 0 12px 30px rgba(var(--primary-accent-rgb), 0.22);
 }
 
 /* 3. Night Theme (AMOLED Cosmic Gold) */
@@ -74,8 +74,8 @@
   --bg-panel: #111116;
   --bg-input: #000000;
   
-  --border-color: rgba(255, 215, 0, 0.15);
-  --border-hover: rgba(255, 215, 0, 0.35);
+  --border-color: rgba(var(--primary-accent-rgb), 0.15);
+  --border-hover: rgba(var(--primary-accent-rgb), 0.35);
   
   --text-main: #ffffff;
   --text-muted: #a5a5b0;
@@ -86,8 +86,8 @@
   --secondary-accent: #ff1744;
   --secondary-accent-rgb: 255, 23, 68;
   
-  --glow-color: rgba(255, 215, 0, 0.25);
-  --btn-shadow: 0 15px 35px rgba(255, 215, 0, 0.18);
+  --glow-color: rgba(var(--primary-accent-rgb), 0.25);
+  --btn-shadow: 0 15px 35px rgba(var(--primary-accent-rgb), 0.18);
 }
 
 /* Core configurations */
