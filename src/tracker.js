@@ -93,7 +93,7 @@ export function saveDayNote(text, dateStr = getLocalDateString()) {
 
 // Theme settings
 export function getTheme() {
-  return localStorage.getItem(KEYS.THEME) || 'dark';
+  return localStorage.getItem(KEYS.THEME) || 'night';
 }
 
 export function saveTheme(theme) {
