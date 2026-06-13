@@ -428,6 +428,16 @@ function initKeyboardShortcuts() {
 
 // Bind click components
 function initTrackerActions() {
+  // Direction toggle trigger
+  const dirBtn = document.getElementById('btn-toggle-direction');
+  if (dirBtn) {
+    dirBtn.addEventListener('click', () => {
+      isReverse = !isReverse;
+      updateDirectionUi();
+      updateCounterView();
+    });
+  }
+
   // Main counter click trigger
   document.getElementById('btn-zikir-click').addEventListener('click', () => {
     triggerCountIncrement(1);
