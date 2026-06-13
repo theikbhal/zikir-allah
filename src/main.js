@@ -115,6 +115,19 @@ function parseQueryParameters() {
     isReverse = true;
   }
   updateDirectionUi();
+
+  // 6. Auto Clicker parameter (?auto=true)
+  const autoParam = params.get('auto') || params.get('autoclick') || params.get('run');
+  const autoDelayParam = params.get('delay') || params.get('speed');
+  const autoClicksParam = params.get('clicks') || params.get('target');
+  
+  if (autoParam === 'true' || autoParam === '1') {
+    const delay = autoDelayParam ? parseInt(autoDelayParam, 10) : 500;
+    const clicksVal = autoClicksParam ? parseInt(autoClicksParam, 10) : 100;
+    setTimeout(() => {
+      startAutomationFromParams(delay, clicksVal);
+    }, 1000);
+  }
 }
 
 // CTA Helper
@@ -566,6 +579,108 @@ function initCalendarNavigation() {
   });
 }
 
+// Automation Logic
+let automationInterval = null;
+let automationClicksCount = 0;
+let isAutomationRunning = false;
+
+function initAutomationModal() {
+  const modal = document.getElementById('automation-modal');
+  const trigger = document.getElementById('btn-config-automation');
+  const close = document.getElementById('btn-close-automation-modal');
+  const form = document.getElementById('frm-automation');
+  const startBtn = document.getElementById('btn-start-automation');
+  const stopBtn = document.getElementById('btn-stop-automation');
+  const delayInput = document.getElementById('num-auto-delay');
+  const clicksInput = document.getElementById('num-auto-clicks');
+  const statusLabel = document.getElementById('lbl-automation-status');
+
+  if (!modal || !form) return;
+
+  trigger.addEventListener('click', () => {
+    modal.classList.add('active');
+  });
+
+  close.addEventListener('click', () => {
+    modal.classList.remove('active');
+  });
+
+  function stopAutomation() {
+    if (automationInterval) {
+      clearInterval(automationInterval);
+      automationInterval = null;
+    }
+    isAutomationRunning = false;
+    startBtn.disabled = false;
+    stopBtn.disabled = true;
+    delayInput.disabled = false;
+    clicksInput.disabled = false;
+    statusLabel.textContent = 'Stopped';
+    statusLabel.style.color = 'var(--secondary-accent)';
+  }
+
+  stopBtn.addEventListener('click', () => {
+    stopAutomation();
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (isAutomationRunning) return;
+
+    const delay = parseInt(delayInput.value, 10);
+    const targetClicks = parseInt(clicksInput.value, 10);
+
+    if (isNaN(delay) || delay < 2) {
+      alert('Click interval must be at least 2ms.');
+      return;
+    }
+    if (isNaN(targetClicks) || targetClicks < 1) {
+      alert('Target clicks must be at least 1.');
+      return;
+    }
+
+    isAutomationRunning = true;
+    startBtn.disabled = true;
+    stopBtn.disabled = false;
+    delayInput.disabled = true;
+    clicksInput.disabled = true;
+    statusLabel.style.color = 'var(--primary-accent)';
+
+    automationClicksCount = 0;
+    statusLabel.textContent = `Running: 0 / ${targetClicks}`;
+
+    automationInterval = setInterval(() => {
+      const clickBtn = document.getElementById('btn-zikir-click');
+      if (clickBtn) {
+        clickBtn.click();
+        automationClicksCount++;
+        statusLabel.textContent = `Running: ${automationClicksCount} / ${targetClicks}`;
+      }
+
+      if (automationClicksCount >= targetClicks) {
+        stopAutomation();
+        statusLabel.textContent = 'Completed!';
+        statusLabel.style.color = 'var(--primary-accent)';
+      }
+    }, delay);
+  });
+}
+
+function startAutomationFromParams(delay, targetClicks) {
+  const delayInput = document.getElementById('num-auto-delay');
+  const clicksInput = document.getElementById('num-auto-clicks');
+  const form = document.getElementById('frm-automation');
+  
+  if (delayInput && clicksInput && form) {
+    delayInput.value = delay;
+    clicksInput.value = targetClicks;
+    
+    // Trigger submit event on the form to start it!
+    const submitEvent = new Event('submit', { cancelable: true, bubbles: true });
+    form.dispatchEvent(submitEvent);
+  }
+}
+
 // Initial launch hooks
 window.addEventListener('DOMContentLoaded', () => {
   // Theme init
@@ -580,6 +695,7 @@ window.addEventListener('DOMContentLoaded', () => {
   initCalendarNavigation();
   initThemeSwitcher();
   initConfigModal();
+  initAutomationModal();
   
   // Parse parameters and custom styles
   parseQueryParameters();

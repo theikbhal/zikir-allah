@@ -22,6 +22,7 @@
           Astagfirullah
         </h1>
         <div class="header-controls">
+          <button class="icon-action-btn" id="btn-config-automation" title="Auto Clicker">⚡️ <span class="hide-mobile">Auto</span></button>
           <button class="icon-action-btn" id="btn-toggle-direction" title="Count Direction">⬆️ <span class="hide-mobile">Up</span></button>
           <button class="icon-action-btn" id="btn-config-target" title="Set Daily Target">🎯 <span id="lbl-target-val">1000</span></button>
           <div class="mini-theme-switcher">
@@ -150,6 +151,35 @@
             <div style="font-size: 0.76rem; color: var(--text-dim); margin-top: 0.25rem;">Specify a daily target between 100 and 12,000 counts.</div>
           </div>
           <button type="submit" class="btn-primary-form">Save Target</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Automation Modal dialog -->
+    <div class="modal-overlay" id="automation-modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <span class="modal-title">Auto Clicker Settings</span>
+          <button class="close-modal-btn" id="btn-close-automation-modal">&times;</button>
+        </div>
+        <form id="frm-automation">
+          <div class="form-group">
+            <label for="num-auto-clicks">Target Clicks</label>
+            <input type="number" id="num-auto-clicks" class="text-input" min="1" max="100000" value="100" required />
+            <div style="font-size: 0.76rem; color: var(--text-dim); margin-top: 0.25rem;">How many counts to automate.</div>
+          </div>
+          <div class="form-group">
+            <label for="num-auto-delay">Click Interval (ms)</label>
+            <input type="number" id="num-auto-delay" class="text-input" min="2" max="10000" value="500" required />
+            <div style="font-size: 0.76rem; color: var(--text-dim); margin-top: 0.25rem;">Delay between clicks in milliseconds.</div>
+          </div>
+          <div style="margin-top: 1rem; margin-bottom: 0.5rem; text-align: center;">
+            <span id="lbl-automation-status" style="font-size: 0.88rem; font-weight: 700; color: var(--primary-accent);">Ready</span>
+          </div>
+          <div style="display: flex; gap: 0.75rem; margin-top: 1rem;">
+            <button type="submit" class="btn-primary-form" id="btn-start-automation" style="margin-top: 0; background: var(--primary-accent); color: #000;">Start</button>
+            <button type="button" class="btn-primary-form" id="btn-stop-automation" style="margin-top: 0; background: var(--secondary-accent); color: #fff;" disabled>Stop</button>
+          </div>
         </form>
       </div>
     </div>
