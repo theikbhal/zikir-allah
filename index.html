@@ -22,6 +22,7 @@
           Astagfirullah
         </h1>
         <div class="header-controls">
+          <button class="icon-action-btn" id="btn-header-stop-automation" title="Stop Auto Clicker" style="display: none; background: #ff1744; color: #fff; border-color: #ff1744;">🛑 Stop</button>
           <button class="icon-action-btn" id="btn-config-automation" title="Auto Clicker">⚡️ <span class="hide-mobile">Auto</span></button>
           <button class="icon-action-btn" id="btn-toggle-direction" title="Count Direction">⬆️ <span class="hide-mobile">Up</span></button>
           <button class="icon-action-btn" id="btn-config-target" title="Set Daily Target">🎯 <span id="lbl-target-val">1000</span></button>
@@ -183,6 +184,9 @@
         </form>
       </div>
     </div>
+
+    <!-- Toast container -->
+    <div id="toast-container" style="position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%); z-index: 1000; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 0.5rem;"></div>
 
     <script type="module" src="/src/main.js"></script>
   </body>

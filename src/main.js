@@ -579,6 +579,46 @@ function initCalendarNavigation() {
   });
 }
 
+// Toast Notification Engine
+function showToast(message, duration = 3000) {
+  const container = document.getElementById('toast-container');
+  if (!container) return;
+  
+  const toast = document.createElement('div');
+  toast.style.background = 'rgba(0, 0, 0, 0.85)';
+  toast.style.color = '#fff';
+  toast.style.padding = '0.75rem 1.5rem';
+  toast.style.borderRadius = '30px';
+  toast.style.fontSize = '0.9rem';
+  toast.style.fontWeight = '600';
+  toast.style.boxShadow = '0 10px 25px rgba(0, 0, 0, 0.3)';
+  toast.style.border = '1px solid var(--border-color)';
+  toast.style.backdropFilter = 'blur(10px)';
+  toast.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+  toast.style.opacity = '0';
+  toast.style.transform = 'translateY(10px)';
+  toast.textContent = message;
+  
+  container.appendChild(toast);
+  
+  // Fade in
+  setTimeout(() => {
+    toast.style.opacity = '1';
+    toast.style.transform = 'translateY(0)';
+  }, 10);
+  
+  // Fade out and remove
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateY(-10px)';
+    setTimeout(() => {
+      if (toast.parentNode === container) {
+        container.removeChild(toast);
+      }
+    }, 300);
+  }, duration);
+}
+
 // Automation Logic
 let automationInterval = null;
 let automationClicksCount = 0;
@@ -605,7 +645,7 @@ function initAutomationModal() {
     modal.classList.remove('active');
   });
 
-  function stopAutomation() {
+  function stopAutomation(completed = false) {
     if (automationInterval) {
       clearInterval(automationInterval);
       automationInterval = null;
@@ -617,6 +657,26 @@ function initAutomationModal() {
     clicksInput.disabled = false;
     statusLabel.textContent = 'Stopped';
     statusLabel.style.color = 'var(--secondary-accent)';
+
+    // Hide Header Stop Button
+    const headerStopBtn = document.getElementById('btn-header-stop-automation');
+    if (headerStopBtn) {
+      headerStopBtn.style.display = 'none';
+    }
+
+    if (completed) {
+      showToast('Auto count completed!');
+    } else {
+      showToast('Auto count stopped!');
+    }
+  }
+
+  // Bind Header Stop button click event
+  const headerStopBtn = document.getElementById('btn-header-stop-automation');
+  if (headerStopBtn) {
+    headerStopBtn.addEventListener('click', () => {
+      stopAutomation();
+    });
   }
 
   stopBtn.addEventListener('click', () => {
@@ -649,6 +709,17 @@ function initAutomationModal() {
     automationClicksCount = 0;
     statusLabel.textContent = `Running: 0 / ${targetClicks}`;
 
+    // Close the settings modal immediately
+    modal.classList.remove('active');
+
+    // Show dynamic toast message
+    showToast(`Auto count started (${targetClicks} clicks)...`);
+
+    // Show Header Stop Button
+    if (headerStopBtn) {
+      headerStopBtn.style.display = 'flex';
+    }
+
     automationInterval = setInterval(() => {
       const clickBtn = document.getElementById('btn-zikir-click');
       if (clickBtn) {
@@ -658,7 +729,7 @@ function initAutomationModal() {
       }
 
       if (automationClicksCount >= targetClicks) {
-        stopAutomation();
+        stopAutomation(true);
         statusLabel.textContent = 'Completed!';
         statusLabel.style.color = 'var(--primary-accent)';
       }
