@@ -22,6 +22,7 @@
           <span id="lbl-header-title">Astagfirullah</span>
         </h1>
         <div class="header-controls">
+          <button class="icon-action-btn" id="btn-config-themes" title="Theme Gallery">🎨 <span class="hide-mobile">Themes</span></button>
           <button class="icon-action-btn" id="btn-header-stop-automation" title="Stop Auto Clicker" style="display: none; background: #ff1744; color: #fff; border-color: #ff1744;">🛑 Stop</button>
           <button class="icon-action-btn" id="btn-config-automation" title="Auto Clicker">⚡️ <span class="hide-mobile">Auto</span></button>
           <button class="icon-action-btn" id="btn-toggle-direction" title="Count Direction">⬆️ <span class="hide-mobile">Up</span></button>
@@ -199,6 +200,36 @@
           </div>
           <button type="submit" class="btn-primary-form" style="margin-top: 1rem; background: var(--primary-accent); color: #000;">Add Dhikr</button>
         </form>
+      </div>
+    </div>
+
+    <!-- Theme Selection Modal dialog -->
+    <div class="modal-overlay" id="themes-modal">
+      <div class="modal-content" style="max-width: 550px; width: 95%;">
+        <div class="modal-header">
+          <span class="modal-title">Theme Accent Gallery</span>
+          <button class="close-modal-btn" id="btn-close-themes-modal">&times;</button>
+        </div>
+        <div class="modal-body" style="max-height: 400px; overflow-y: auto; padding-right: 0.5rem;">
+          
+          <div style="margin-bottom: 1.25rem;">
+            <input type="text" id="txt-theme-search" class="text-input" placeholder="Search themes (e.g. Rose, Teal, Gold)..." style="padding: 0.6rem 0.85rem; font-size: 0.88rem;" />
+          </div>
+
+          <div id="themes-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem; justify-items: center;">
+            <!-- Programmatically populated theme presets -->
+          </div>
+
+          <div style="border-top: 1px solid var(--border-color); padding-top: 1.25rem; margin-top: 1rem;">
+            <span style="font-size: 0.9rem; font-weight: 700; display: block; margin-bottom: 0.75rem; color: var(--text-muted);">Create Custom Accent:</span>
+            <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+              <input type="color" id="picker-custom-color" style="width: 50px; height: 38px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); cursor: pointer; background: transparent; padding: 0;" value="#ffd700" />
+              <input type="text" id="txt-custom-color-hex" class="text-input" placeholder="#ffd700" style="max-width: 120px; padding: 0.55rem 0.75rem; font-size: 0.88rem;" value="#ffd700" />
+              <button id="btn-apply-custom-color" class="btn-primary-form" style="margin-top: 0; padding: 0.55rem 1.25rem; font-size: 0.88rem; width: auto; background: var(--primary-accent); color: #000; flex: 1; min-width: 80px;">Apply</button>
+            </div>
+          </div>
+
+        </div>
       </div>
     </div>
     <!-- Toast container -->

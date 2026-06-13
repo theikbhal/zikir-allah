@@ -107,6 +107,12 @@ function parseQueryParameters() {
   if (colorParam) {
     customColor = colorParam.trim();
     applyCustomColor(customColor);
+  } else {
+    const savedColor = localStorage.getItem('zk_custom_color');
+    if (savedColor) {
+      customColor = savedColor;
+      applyCustomColor(customColor);
+    }
   }
   
   // 5. Direction (?direction= or ?dir=)
@@ -783,6 +789,223 @@ function initCustomZikirModal() {
   });
 }
 
+const PRESET_THEMES = [
+  { name: "Rose Gold", color: "#b76e79" },
+  { name: "Ruby Red", color: "#e0115f" },
+  { name: "Crimson", color: "#dc143c" },
+  { name: "Sunset Pink", color: "#ff5e7e" },
+  { name: "Persian Pink", color: "#f77fbe" },
+  { name: "Coral", color: "#ff7f50" },
+  { name: "Terracotta", color: "#e2725b" },
+  { name: "Peach", color: "#ffcba4" },
+  { name: "Apricot", color: "#fbceb1" },
+  { name: "Tangerine", color: "#f28500" },
+  { name: "Tiger Eye", color: "#b5651d" },
+  { name: "Amber", color: "#ffbf00" },
+  { name: "Gold", color: "#ffd700" },
+  { name: "Sunflower", color: "#ffda03" },
+  { name: "Lemon", color: "#fff700" },
+  { name: "Chartreuse", color: "#7fff00" },
+  { name: "Lime Green", color: "#32cd32" },
+  { name: "Forest Green", color: "#228b22" },
+  { name: "Emerald", color: "#50c878" },
+  { name: "Jade", color: "#00a86b" },
+  { name: "Mint", color: "#98ff98" },
+  { name: "Sage", color: "#bcb88a" },
+  { name: "Olive", color: "#808000" },
+  { name: "Teal", color: "#008080" },
+  { name: "Seafoam", color: "#93e9be" },
+  { name: "Turquoise", color: "#40e0d0" },
+  { name: "Aquamarine", color: "#7fffd4" },
+  { name: "Cyan", color: "#00ffff" },
+  { name: "Sky Blue", color: "#87ceeb" },
+  { name: "Electric Blue", color: "#7df9ff" },
+  { name: "Cerulean", color: "#007ba7" },
+  { name: "Royal Blue", color: "#4169e1" },
+  { name: "Sapphire", color: "#0f52ba" },
+  { name: "Indigo", color: "#4b0082" },
+  { name: "Lavender", color: "#e6e6fa" },
+  { name: "Periwinkle", color: "#ccccff" },
+  { name: "Lilac", color: "#c8a2c8" },
+  { name: "Violet", color: "#ee82ee" },
+  { name: "Magenta", color: "#ff00ff" },
+  { name: "Orchid", color: "#da70d6" },
+  { name: "Hot Pink", color: "#ff69b4" },
+  { name: "Flamingo", color: "#fc8eac" },
+  { name: "Rust", color: "#b7410e" },
+  { name: "Mahogany", color: "#c04000" },
+  { name: "Bronze", color: "#cd7f32" },
+  { name: "Copper", color: "#b87333" },
+  { name: "Brass", color: "#b5a642" },
+  { name: "Mustard", color: "#ffdb58" },
+  { name: "Sand", color: "#c2b280" },
+  { name: "Ivory", color: "#fffff0" },
+  { name: "Linen", color: "#faf0e6" },
+  { name: "Cream", color: "#fffdd0" },
+  { name: "Wheat", color: "#f5deb3" },
+  { name: "Khaki", color: "#c3b091" },
+  { name: "Taupe", color: "#483c32" },
+  { name: "Charcoal", color: "#36454f" },
+  { name: "Slate", color: "#708090" },
+  { name: "Platinum", color: "#e5e4e2" },
+  { name: "Silver", color: "#c0c0c0" },
+  { name: "Steel", color: "#4682b4" },
+  { name: "Plum", color: "#8d3f8d" },
+  { name: "Eggplant", color: "#614051" },
+  { name: "Mulberry", color: "#c54b8c" },
+  { name: "Maroon", color: "#800000" },
+  { name: "Wine", color: "#722f37" },
+  { name: "Sangria", color: "#92000a" },
+  { name: "Burgundy", color: "#800020" },
+  { name: "Mauve", color: "#e0b0ff" },
+  { name: "Wisteria", color: "#c9a0dc" },
+  { name: "Heliotrope", color: "#df73ff" },
+  { name: "Thistle", color: "#d8bfd8" },
+  { name: "Heather", color: "#b7c3d0" },
+  { name: "Slate Blue", color: "#6a5acd" },
+  { name: "Navy", color: "#000080" },
+  { name: "Denim", color: "#1560bd" },
+  { name: "Cobalt", color: "#0047ab" },
+  { name: "Ocean Blue", color: "#0077be" },
+  { name: "Cyan Glow", color: "#00f3ff" },
+  { name: "Neo Mint", color: "#00f5d4" },
+  { name: "Cyber Grape", color: "#58479e" },
+  { name: "Acid Green", color: "#bfff00" },
+  { name: "Proton Purple", color: "#8a2be2" },
+  { name: "Plastic Pink", color: "#ff1493" },
+  { name: "UFO Green", color: "#39ff14" },
+  { name: "Neon Carrot", color: "#ffa343" },
+  { name: "Laser Lemon", color: "#fefe22" },
+  { name: "Electric Lime", color: "#ccff00" },
+  { name: "Shocking Pink", color: "#fc0fc0" },
+  { name: "Toxic Green", color: "#66ff00" },
+  { name: "Blizzard Blue", color: "#ace5ee" },
+  { name: "Magic Mint", color: "#aaf0d1" },
+  { name: "Cotton Candy", color: "#ffbcd9" },
+  { name: "Bubblegum", color: "#ffc1cc" },
+  { name: "Carnation", color: "#ffa6c9" },
+  { name: "Lavender Blush", color: "#fff0f5" },
+  { name: "Shell Pink", color: "#fed7db" },
+  { name: "Desert Sand", color: "#edc9af" },
+  { name: "Copper Rose", color: "#996666" },
+  { name: "Antique Gold", color: "#c5b358" },
+  { name: "Pear", color: "#d1e231" }
+];
+
+function initThemesModal() {
+  const modal = document.getElementById('themes-modal');
+  const trigger = document.getElementById('btn-config-themes');
+  const close = document.getElementById('btn-close-themes-modal');
+  const searchInput = document.getElementById('txt-theme-search');
+  const grid = document.getElementById('themes-grid');
+  
+  const picker = document.getElementById('picker-custom-color');
+  const hexInput = document.getElementById('txt-custom-color-hex');
+  const applyBtn = document.getElementById('btn-apply-custom-color');
+
+  if (!modal || !grid) return;
+
+  // Render presets
+  grid.innerHTML = '';
+  PRESET_THEMES.forEach(theme => {
+    const item = document.createElement('div');
+    item.className = 'theme-preset-item';
+    item.setAttribute('data-color', theme.color);
+    item.setAttribute('title', theme.name);
+    
+    const dot = document.createElement('div');
+    dot.className = 'color-dot';
+    dot.style.backgroundColor = theme.color;
+    
+    const label = document.createElement('span');
+    label.textContent = theme.name;
+    
+    item.appendChild(dot);
+    item.appendChild(label);
+    grid.appendChild(item);
+
+    // Click event for preset
+    item.addEventListener('click', () => {
+      customColor = theme.color;
+      localStorage.setItem('zk_custom_color', customColor);
+      applyCustomColor(customColor);
+      
+      // Update custom color fields to reflect selection
+      picker.value = customColor;
+      hexInput.value = customColor;
+      
+      showToast(`Applied theme: ${theme.name}`);
+      modal.classList.remove('active');
+    });
+  });
+
+  // Open / Close events
+  trigger.addEventListener('click', () => {
+    // Sync custom color inputs with active value
+    const activeColor = getComputedStyle(document.documentElement).getPropertyValue('--primary-accent').trim();
+    if (activeColor) {
+      picker.value = activeColor.startsWith('#') && activeColor.length === 7 ? activeColor : '#ffd700';
+      hexInput.value = activeColor.startsWith('#') ? activeColor : '#ffd700';
+    }
+    
+    // Clear search
+    if (searchInput) {
+      searchInput.value = '';
+      const items = grid.querySelectorAll('.theme-preset-item');
+      items.forEach(it => it.style.display = 'flex');
+    }
+    
+    modal.classList.add('active');
+  });
+
+  close.addEventListener('click', () => {
+    modal.classList.remove('active');
+  });
+
+  // Search filter
+  if (searchInput) {
+    searchInput.addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      const items = grid.querySelectorAll('.theme-preset-item');
+      items.forEach(item => {
+        const name = item.getAttribute('title').toLowerCase();
+        if (name.includes(q)) {
+          item.style.display = 'flex';
+        } else {
+          item.style.display = 'none';
+        }
+      });
+    });
+  }
+
+  // Custom picker synchronization
+  if (picker && hexInput) {
+    picker.addEventListener('input', (e) => {
+      hexInput.value = e.target.value;
+    });
+    hexInput.addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      if (val.startsWith('#') && val.length === 7) {
+        picker.value = val;
+      }
+    });
+  }
+
+  // Apply custom picker color
+  if (applyBtn) {
+    applyBtn.addEventListener('click', () => {
+      const val = hexInput.value.trim();
+      if (val) {
+        customColor = val;
+        localStorage.setItem('zk_custom_color', customColor);
+        applyCustomColor(customColor);
+        showToast('Applied custom accent color!');
+        modal.classList.remove('active');
+      }
+    });
+  }
+}
+
 // Initial launch hooks
 window.addEventListener('DOMContentLoaded', () => {
   // Theme init
@@ -799,6 +1022,7 @@ window.addEventListener('DOMContentLoaded', () => {
   initConfigModal();
   initAutomationModal();
   initCustomZikirModal();
+  initThemesModal();
   
   // Parse parameters and custom styles
   parseQueryParameters();
