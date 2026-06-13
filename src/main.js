@@ -452,7 +452,35 @@ function initTrackerActions() {
 
   // Dropdown selector change
   document.getElementById('select-active-zikir').addEventListener('change', (e) => {
-    activeZikir = e.target.value;
+    if (e.target.value === '__custom__') {
+      const customVal = prompt("Enter custom Dhikr phrase:");
+      if (customVal && customVal.trim()) {
+        const cleanVal = customVal.trim();
+        const select = e.target;
+        let optionExists = false;
+        for (let i = 0; i < select.options.length; i++) {
+          if (select.options[i].value === cleanVal) {
+            optionExists = true;
+            break;
+          }
+        }
+        if (!optionExists) {
+          const opt = document.createElement('option');
+          opt.value = cleanVal;
+          opt.textContent = cleanVal;
+          // Insert before the last option which is "+ Add Custom Dhikr..."
+          select.insertBefore(opt, select.options[select.options.length - 1]);
+        }
+        select.value = cleanVal;
+        activeZikir = cleanVal;
+      } else {
+        // Revert to current active zikir if cancelled
+        e.target.value = activeZikir;
+        return;
+      }
+    } else {
+      activeZikir = e.target.value;
+    }
     updateCounterView();
     refreshCalendarGrid();
   });
